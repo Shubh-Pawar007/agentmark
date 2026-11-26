@@ -1,0 +1,38 @@
+# Example GitLab CI job for AI voice testing with Agentmark.
+#
+# Copy the `voice-tests` job into your project's real `.gitlab-ci.yml`
+# (do NOT rename this file to `.gitlab-ci.yml` inside the Agentmark repo — that
+# would activate it as Agentmark's own pipeline).
+#
+# Prerequisites:
+#   * The runner can open a WebSocket to the agent (network / VPN reachable).
+#   * CI variables (Settings → CI/CD → Variables), masked:
+#       GCP_SA_KEY   – contents of the Google service-account JSON key
+#       AGENT_WS_URL – wss URL of the agent under test (or set per-environment)
+
+voice-tests:
+  stage: test
+  image: python:3.12-slim
+  variables:
+    GOOGLE_CLOUD_PROJECT: your-gcp-project
+    GOOGLE_CLOUD_LOCATION: us-central1
+    GOOGLE_GENAI_USE_VERTEXAI: "true"
+    AGENTMARK_TTS_LANGUAGE: en-IN
+    AGENTMARK_TTS_VOICE: en-IN-Neural2-A
+    JUNIT_OUT: voice-results.xml
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git
+    - printf '%s' "$GCP_SA_KEY" > /tmp/sa.json
+    - export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
+    - pip install -e '.[voice,live]'
+  script:
+    - python examples/ci/run_voice_ci.py     # exits non-zero if a scenario is below its gate
+  artifacts:
+    when: always
+    paths:
+      - voice-results.xml
+    reports:
+      junit: voice-results.xml               # GitLab renders pass/fail per scenario in the MR
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
