@@ -1,0 +1,19 @@
+# Secrets & local config — never commit
+.env
+*.json
+!package.json
+service-account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Reports
+*.xml
+!pom.xml
