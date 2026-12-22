@@ -14,6 +14,9 @@ into CI.
 
 > Reliability guardian, not an infosec tool.
 
+> **Live demo:** https://agentmark-six.vercel.app (the hosted test dashboard,
+> with the example suites, run reports, failure clustering and JUnit export).
+
 ## Architecture: two loops + one ingest path, one eval engine
 
 | Source | Modality | Catches | Status |
